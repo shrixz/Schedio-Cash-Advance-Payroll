@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    /* STRICT BLACK AND WHITE PALETTE */
+    :root { --primary: #000000; --accent: #000000; --accent-hover: #333333; --bg: #f4f5f7; }
+    body { background: var(--bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #1a1a1a; }
+    .view-section { display: none; }
+    #loader { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(4px); z-index: 10000; justify-content: center; align-items: center; flex-direction: column; }
+    .login-container { min-height: 100vh; align-items: center; justify-content: center; background: #ffffff; padding: 20px; display: flex; }
+    .login-card { width: 100%; max-width: 420px; background: white; border-radius: 0px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); border: 1px solid #e5e5e5; }
+    .navbar { background: white; padding: 1rem 0; border-bottom: 2px solid #000000; }
+    .navbar-brand { font-weight: 800; color: var(--primary) !important; font-size: 1.5rem; letter-spacing: -0.5px; cursor: pointer; }
+    .card { border: 1px solid #e5e5e5; border-radius: 0px; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.02); overflow: hidden; }
+    .card-header { background: #000000; padding: 20px; font-weight: 700; font-size: 1.1rem; color: #ffffff; border-bottom: none; }
+    
+    /* BLACK & WHITE INTERACTION OVERRIDES */
+    .nav-pills { background: #e5e5e5; padding: 6px; border-radius: 0px; display: inline-flex; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+    .nav-pills .nav-link { color: #4d4d4d; font-weight: 600; border-radius: 0px; padding: 10px 20px; transition: all 0.2s; border: none; }
+    .nav-pills .nav-link:hover { background: #d4d4d4; }
+    .nav-pills .nav-link.active { background: var(--primary); color: #ffffff; } /* ACTIVE PILL IS SOLID BLACK */
+    .form-label { font-weight: 600; color: #000000; font-size: 0.875rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-control, .form-select { border-radius: 0px; padding: 12px 16px; border: 1px solid #cccccc; font-size: 0.95rem; transition: all 0.2s; }
+    .form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: none; outline: 2px solid var(--accent); } /* BLACK FOCUS OUTLINE */
+    
+    /* ENHANCED VISIBLE INTERACTIVE BUTTONS IN BLACK & WHITE */
+    
+    /* PRIMARY VISIBLE BUTTONS: CONFIRM/LOGIN/REQUEST (SOLID BLACK) */
+    .btn-primary { background: var(--accent); border: 2px solid var(--accent); border-radius: 4px !important; padding: 12px 24px; font-weight: 700; transition: all 0.2s; color: white; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 6px rgba(0,0,0, 0.15); }
+    .btn-primary:hover, .btn-primary:active { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-2px); color: white; box-shadow: 0 6px 12px rgba(0,0,0, 0.25); }
+    
+    /* GENERAL BLACK BUTTONS */
+    .btn-dark { background-color: var(--primary); border: 2px solid var(--primary); color: #ffffff; font-weight: 700; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-radius: 4px !important; }
+    .btn-dark:hover { background-color: #333333; border-color: #333333; transform: translateY(-1px); color: #ffffff; box-shadow: 0 4px 6px rgba(0,0,0, 0.15); }
+    
+    /* ACTION BUTTONS: GREEN (APPROVE/SUCCESS) AND RED (DENY/DANGER) */
+    .btn-success { background-color: #198754 !important; border: 2px solid #198754 !important; color: #ffffff !important; font-weight: 700; box-shadow: 0 4px 6px rgba(25, 135, 84, 0.2); border-radius: 4px !important; transition: all 0.2s ease-in-out; }
+    .btn-success:hover { background-color: #157347 !important; border-color: #146c43 !important; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(25, 135, 84, 0.3); }
+
+    .btn-danger { background-color: #dc3545 !important; border: 2px solid #dc3545 !important; color: #ffffff !important; font-weight: 700; box-shadow: 0 4px 6px rgba(220, 53, 69, 0.2); border-radius: 4px !important; transition: all 0.2s ease-in-out; }
+    .btn-danger:hover { background-color: #bb2d3b !important; border-color: #b02a37 !important; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(220, 53, 69, 0.3); }
+
+    /* VISIBLE ALTERNATIVE BUTTONS: CLEAR/TERTIARY (BLACK BORDER OUTLINE) */
+    .btn-outline-dark { background-color: #ffffff; border: 2px solid var(--primary); color: var(--primary); font-weight: 700; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-radius: 4px !important; text-transform: uppercase; }
+    .btn-outline-dark:hover { background-color: var(--primary); color: #ffffff; transform: translateY(-1px); }
+
+    /* NEW VISIBLE DENY BUTTON STYLE */
+    .btn-deny { background-color: #ffffff; border: 2px solid var(--primary); color: var(--primary); font-weight: 700; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 0px; text-transform: uppercase; padding: 6px 16px; font-size: 0.8rem; }
+    .btn-deny:hover { background-color: var(--primary); color: #ffffff; transform: translateY(-1px); }
+
+    /* TABLE BLACK & WHITE */
+    .table thead th { background: #f9f9f9; text-transform: uppercase; font-size: 0.75rem; font-weight: 700; color: #000000; border-bottom: 2px solid #000000; padding: 16px; }
+    .table tbody td { padding: 16px; vertical-align: middle; border-bottom: 1px solid #e5e5e5; color: #333333; }
+    .module-card { cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+    .module-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); } 
+    
+    /* SEMANTIC FEEDBACK: STRICT BLACK & WHITE */
+    .text-danger { color: #000000 !important; font-weight: bold; } 
+    .badge.bg-dark.rounded-0.text-decoration-none { display: inline-block; padding: 6px 12px; font-size: 0.75rem; font-weight: bold; line-height: 1; color: white; background-color: black; border-radius: 4px !important; text-transform: uppercase; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; border: 1px solid black; } 
+    .badge.bg-dark.rounded-0.text-decoration-none:hover { transform: translateY(-1px); background-color: white; color: black !important; }
+  </style>
+</head>
+<body>
+
+<div id="loader"><div class="spinner-border text-dark" style="width: 3rem; height: 3rem;"></div><div class="mt-3 fw-bold text-dark text-uppercase">Processing</div></div>
+
+<div id="view-login" class="view-section login-container">
+  <div class="login-card">
+    <div class="text-center mb-4">
+      <div style="width: 60px; height: 60px; background: #000000; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+        <i class="bi bi-wallet2 text-white fs-2"></i>
+      </div>
+      <h3 class="fw-bold text-dark mb-1 text-uppercase">Finance Portal</h3>
+      <p class="text-muted small text-uppercase">Authorized Access Only</p>
+    </div>
+    <div class="mb-3"><label class="form-label">Identifier</label><input type="text" id="l-user" class="form-control" placeholder="Email or Name"></div>
+    <div class="mb-4">
+      <label class="form-label">Password</label>
+      <input type="password" id="l-pass" class="form-control" placeholder="••••••••">
+      <div class="text-end mt-2">
+        <a href="#" onclick="forgotPassword(); return false;" class="text-dark fw-bold text-decoration-none" style="font-size: 0.75rem; letter-spacing: 0.5px;">FORGOT?</a>
+      </div>
+    </div>
+    <button onclick="doLogin()" class="btn btn-primary w-100">Sign In</button>
+  </div>
+</div>
+
+<div id="app-nav" style="display:none;">
+  <nav class="navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="navbar-brand" onclick="routeHome()"><i class="bi bi-wallet2 text-dark me-2"></i>FINANCE</div>
+      <div class="d-flex align-items-center gap-3">
+        <button id="nav-back-btn" class="btn btn-sm btn-outline-dark fw-bold text-uppercase d-none" onclick="routeHome()"><i class="bi bi-arrow-left"></i> Dashboard</button>
+        <div class="text-end d-none d-md-block ms-3 border-start ps-3 border-dark">
+          <div id="user-display" class="fw-bold text-dark small text-uppercase"></div>
+          <div class="text-muted" style="font-size: 0.75rem;"><span id="role-display" class="text-uppercase fw-bold text-dark"></span></div>
+        </div>
+        <button onclick="doLogout()" class="btn btn-sm btn-dark fw-bold text-uppercase"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<div id="view-dashboard" class="view-section container my-5">
+  <h4 class="fw-bold text-uppercase border-bottom border-dark pb-2 mb-4">Select Module</h4>
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card module-card h-100 p-4 text-center" onclick="showView('view-petty-cash')">
+        <i class="bi bi-receipt fs-1 mb-3 text-dark"></i><h4 class="fw-bold text-uppercase">Petty Cash</h4><p class="text-muted small">Log expenses and view project balances.</p>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card module-card h-100 p-4 text-center" onclick="showView('view-cash-advance')">
+        <i class="bi bi-cash-stack fs-1 mb-3 text-dark"></i><h4 class="fw-bold text-uppercase">Cash Advance</h4><p class="text-muted small">Request daily salary advances.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-petty-cash" class="view-section container my-5">
+  <div class="text-center">
+    <ul class="nav nav-pills" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-target="#tab-expense" onclick="switchTab('view-petty-cash','tab-expense')">Log Expense</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-target="#tab-projects" onclick="switchTab('view-petty-cash','tab-projects')">Balances</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-target="#tab-history" onclick="switchTab('view-petty-cash','tab-history')">History</button></li>
+    </ul>
+  </div>
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="tab-expense">
+      <div class="card mx-auto" style="max-width: 700px;">
+        <div class="card-header text-uppercase">New Expense Entry</div>
+        <div class="card-body p-4">
+          <div class="row mb-4">
+            <div class="col-md-6 mb-3 mb-md-0"><label class="form-label">Project / Office <span class="text-danger">*</span></label><select id="e-project" class="form-select" onchange="updateBalanceDisplay()"></select></div>
+            <div class="col-md-6"><label class="form-label">Available Balance</label><input type="text" id="e-balance" class="form-control fw-bold text-dark border-dark" readonly placeholder="₱0.00"></div>
+          </div>
+          <label class="form-label">Expense Items <span class="text-danger">*</span></label>
+          <div class="table-responsive mb-2">
+            <table class="table align-middle mb-0 border">
+              <thead class="bg-light"><tr><th>Details</th><th width="160">Amount</th><th width="60"></th></tr></thead>
+              <tbody id="expense-items-body"></tbody>
+              <tfoot class="bg-light border-top border-dark"><td class="text-end fw-bold py-3">TOTAL:</td><td class="fw-bold fs-5 py-3" id="e-total-display">₱0.00</td><td></td></tfoot>
+            </table>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <button class="btn btn-sm btn-primary fw-bold text-uppercase" onclick="addExpenseRow()"><i class="bi bi-plus-lg"></i> Add Item</button>
+            <small class="text-danger d-none fw-bold" id="amt-warning">Exceeds ₱5,000 Limit!</small>
+          </div>
+          <div class="mb-4 pt-3 border-top"><label class="form-label">Attach Receipt <span class="text-danger">*</span></label><input type="file" id="e-receipt" class="form-control" accept="image/*,.pdf"></div>
+          <button class="btn btn-primary w-100 py-3" onclick="submitExpense()">Submit Expense</button>
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade" id="tab-projects">
+      <div class="card"><div class="card-header text-uppercase">Running Balances</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Project</th><th>Allocated</th><th>Spent</th><th>Remaining</th><th>Action</th></tr></thead><tbody id="project-list"></tbody></table></div><div id="lm-pl" class="text-center mt-3 mb-3" style="display:none;"><button class="btn btn-sm btn-outline-dark fw-bold px-4" onclick="loadMore('pl')">View More</button></div><div id="msg-pl" class="text-center mt-3 mb-3 text-muted small fw-bold" style="display:none;"><i class="bi bi-info-circle"></i> Showing all projects.</div></div></div>
+    </div>
+    <div class="tab-pane fade" id="tab-history">
+      <div class="card">
+        <div class="card-header text-uppercase">Activity History</div>
+        <div class="card-body p-3">
+          <div class="row g-2 mb-3 bg-light p-3 border">
+            <div class="col-md-4"><label class="form-label small mb-1">Search</label><input type="text" id="hist-search" class="form-control" onkeyup="listLimits.pc=10; renderHistoryPC()"></div>
+            <div class="col-md-3"><label class="form-label small mb-1">Date From</label><input type="date" id="hist-from" class="form-control" onchange="listLimits.pc=10; renderHistoryPC()"></div>
+            <div class="col-md-3"><label class="form-label small mb-1">Date To</label><input type="date" id="hist-to" class="form-control" onchange="listLimits.pc=10; renderHistoryPC()"></div>
+            <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-dark w-100" onclick="clearHistFiltersPC()">Clear</button></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="white-space: nowrap;">
+              <thead class="bg-light"><tr><th>Date</th><th>Doc Ref</th><th>User</th><th>Project</th><th>Item</th><th>Amount</th><th>Receipt</th></tr></thead>
+              <tbody id="history-list-pc"></tbody>
+            </table>
+          </div>
+          <div id="lm-pc" class="text-center mt-3" style="display:none;"><button class="btn btn-sm btn-outline-dark fw-bold px-4" onclick="loadMore('pc')">View More</button></div>
+          <div id="msg-pc" class="text-center mt-3 text-muted small fw-bold" style="display:none;"><i class="bi bi-info-circle"></i> Use filters to see older entries.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-cash-advance" class="view-section container my-5">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-header text-uppercase">Request Advance</div>
+        <div class="card-body">
+          <div class="alert alert-dark rounded-0 border-dark mb-4">
+            <div class="small fw-bold text-uppercase mb-1">Available Daily Limit:</div>
+            <div class="fs-4 fw-bold" id="ca-limit-display">₱0.00</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">General Purpose <span class="text-danger">*</span></label>
+            <textarea id="ca-reason" class="form-control border-dark" rows="2" placeholder="Briefly describe what this advance is for..."></textarea>
+          </div>
+          <label class="form-label">Advance Items <span class="text-danger">*</span></label>
+          <div class="table-responsive mb-2">
+            <table class="table align-middle mb-0 border">
+              <thead class="bg-light"><tr><th>Details</th><th width="120">Amount</th><th width="50"></th></tr></thead>
+              <tbody id="ca-items-body"></tbody>
+              <tfoot class="bg-light border-top border-dark"><td class="text-end fw-bold py-2">TOTAL:</td><td class="fw-bold fs-6 py-2" id="ca-total-display">₱0.00</td><td></td></tfoot>
+            </table>
+          </div>
+          <div class="mb-4 text-start">
+            <button class="btn btn-sm btn-outline-dark fw-bold text-uppercase" onclick="addCARow()"><i class="bi bi-plus-lg"></i> Add Item</button>
+          </div>
+          <button class="btn btn-primary w-100 py-3" onclick="submitCashAdvance()">Submit Request</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header text-uppercase">My Requests</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="white-space: nowrap;">
+              <thead class="bg-light"><tr><th>Date</th><th>Req ID</th><th>Amount</th><th>Breakdown & Reason</th><th>Status</th></tr></thead>
+              <tbody id="ca-list"></tbody>
+            </table>
+          </div>
+          <div id="lm-ca" class="text-center mt-3 mb-3" style="display:none;"><button class="btn btn-sm btn-outline-dark fw-bold px-4" onclick="loadMore('ca')">View More</button></div>
+          <div id="msg-ca" class="text-center mt-3 mb-3 text-muted small fw-bold" style="display:none;"><i class="bi bi-info-circle"></i> Use filters to see older entries.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-accounting" class="view-section container my-5">
+  <div class="text-center">
+    <ul class="nav nav-pills" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-target="#tab-acc-replenish" onclick="switchTab('view-accounting','tab-acc-replenish')"><i class="bi bi-arrow-repeat me-2"></i>Replenishments</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-target="#tab-acc-ca" onclick="switchTab('view-accounting','tab-acc-ca')"><i class="bi bi-cash-stack me-2"></i>Cash Advances</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-target="#tab-acc-encode-chk" onclick="switchTab('view-accounting','tab-acc-encode-chk')"><i class="bi bi-pencil-square me-2"></i>Encode Checks</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-target="#tab-acc-pending-chk" onclick="switchTab('view-accounting','tab-acc-pending-chk')"><i class="bi bi-bank me-2"></i>Pending Checks</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-target="#tab-acc-history-chk" onclick="switchTab('view-accounting','tab-acc-history-chk')"><i class="bi bi-clock-history me-2"></i>Check History</button></li>
+    </ul>
+  </div>
+
+  <div class="tab-content">
+    
+    <div class="tab-pane fade show active" id="tab-acc-replenish">
+      <div class="card mb-4 border-dark">
+        <div class="card-header text-uppercase bg-light text-dark border-bottom border-dark">Direct Fund Replenishment</div>
+        <div class="card-body p-4">
+          <div class="row">
+            <div class="col-md-5 mb-3">
+              <label class="form-label">Project / Office</label>
+              <select id="dir-rep-proj" class="form-select border-dark"></select>
+            </div>
+            <div class="col-md-5 mb-3">
+              <label class="form-label">Amount</label>
+              <div class="input-group">
+                <span class="input-group-text fw-bold rounded-0 bg-light border-dark">₱</span>
+                <input type="text" id="dir-rep-amt" class="form-control border-dark" oninput="formatPlainNumber(this)" placeholder="0.00">
+              </div>
+            </div>
+            <div class="col-md-2 mb-3 d-flex align-items-end">
+              <button class="btn btn-primary w-100 py-2" onclick="submitDirectReplenish()">Log Funds</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header text-uppercase d-flex justify-content-between align-items-center">
+          <span>Pending Approval Requests</span>
+          <div>
+            <button class="btn btn-sm btn-success px-3 me-1" onclick="batchProcessRep('Approved')">Approve Selected</button>
+            <button class="btn btn-sm btn-danger px-3" onclick="batchProcessRep('Denied')">Deny Selected</button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="bg-light"><tr><th width="40"><input type="checkbox" class="form-check-input border-dark" id="selectAllRep" onclick="toggleAll(this, '.rep-checkbox')"></th><th>Date</th><th>Req ID</th><th>Project</th><th>Amount</th></tr></thead>
+              <tbody id="acc-replenish-list"></tbody>
+            </table>
+          </div>
+          <div id="lm-ar" class="text-center mt-3 mb-3" style="display:none;"><button class="btn btn-sm btn-outline-dark fw-bold px-4" onclick="loadMore('ar')">View More</button></div>
+          <div id="msg-ar" class="text-center mt-3 mb-3 text-muted small fw-bold" style="display:none;"><i class="bi bi-info-circle"></i> Use filters to see older entries.</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade" id="tab-acc-ca">
+      <div class="card">
+        <div class="card-header text-uppercase d-flex justify-content-between align-items-center">
+          <span>Pending Cash Advances</span>
+          <div>
+            <button class="btn btn-sm btn-success px-3 me-1" onclick="batchProcessCA('Approved')">Approve Selected</button>
+            <button class="btn btn-sm btn-danger px-3" onclick="batchProcessCA('Denied')">Deny Selected</button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="bg-light"><tr><th width="40"><input type="checkbox" class="form-check-input border-dark" id="selectAllCA" onclick="toggleAll(this, '.ca-checkbox')"></th><th>Date</th><th>Req ID</th><th>Amount</th><th>Breakdown & Reason</th></tr></thead>
+              <tbody id="acc-ca-list"></tbody>
+            </table>
+          </div>
+          <div id="lm-ac" class="text-center mt-3 mb-3" style="display:none;"><button class="btn btn-sm btn-outline-dark fw-bold px-4" onclick="loadMore('ac')">View More</button></div>
+          <div id="msg-ac" class="text-center mt-3 mb-3 text-muted small fw-bold" style="display:none;"><i class="bi bi-info-circle"></i> Use filters to see older entries.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-acc-encode-chk">
+      <div class="card">
+        <div class="card-header text-uppercase">Encode Advance Checks</div>
+        <div class="card-body p-4">
+          <div class="row mb-4 border-bottom pb-3">
+            <div class="col-md-6"><label class="form-label">Select Project <span class="text-danger">*</span></label><select id="chk-proj-sel" class="form-select"></select></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead class="bg-light"><tr><th width="30%">Check Number</th><th width="30%">Amount</th><th width="30%">Due Date</th><th width="10%"></th></tr></thead>
+              <tbody id="check-encode-body"></tbody>
+            </table>
+          </div>
+          <button class="btn btn-outline-dark btn-sm fw-bold mt-2" onclick="addCheckRow()">+ ADD CHECK</button>
+          <div class="text-center mt-5">
+            <button class="btn btn-primary shadow-sm w-50 py-3" onclick="submitChecksData()">ENCODE TO VAULT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-acc-pending-chk">
+      <div class="card">
+        <div class="card-header text-uppercase d-flex justify-content-between align-items-center">
+          <span>Checks Pending Deposit</span>
+          <button class="btn btn-sm btn-success px-3" onclick="markSelectedDeposited()">Mark Selected as Deposited</button>
+        </div>
+        <div class="card-body p-3">
+          <div class="row g-2 mb-3 bg-light p-3 border">
+            <div class="col-md-4"><label class="form-label small">Project</label><select id="v-filter-proj" class="form-select" onchange="listLimits.v=10; renderVault()"></select></div>
+            <div class="col-md-3"><label class="form-label small">Due From</label><input type="date" id="v-filter-from" class="form-control" onchange="listLimits.v=10; renderVault()"></div>
+            <div class="col-md-3"><label class="form-label small">Due To</label><input type="date" id="v-filter-to" class="form-control" onchange="listLimits.v=10; renderVault()"></div>
+            <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-dark w-100" onclick="clearCheckFilters('v')">Clear</button></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle text-center">
+              <thead class="bg-light"><tr><th style="width: 50px;"><input type="checkbox" class="form-check-input border-dark" id="selectAllChecks" onchange="toggleAll(this, '.chk-update')"></th><th>Due Date</th><th>Project</th><th>Check No.</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody id="vaultTableBody"></tbody>
+            </table>
+          </div>
+          <div id="lm-v" class="text-center mt-3" style="display:none;"><button class="btn btn-sm btn-outline-dark fw-bold px-4" onclick="loadMore('v')">View More</button></div>
+          <div id="msg-v" class="text-center mt-3 text-muted small fw-bold" style="display:none;"><i class="bi bi-info-circle"></i> Use filters to see older entries.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-acc-history-chk">
+      <div class="card">
+        <div class="card-header text-uppercase">Deposited Checks History</div>
+        <div class="card-body p-3">
+          <div class="row g-2 mb-3 bg-light p-3 border">
+            <div class="col-md-4"><label class="form-label small">Project</label><select id="h-filter-proj" class="form-select" onchange="listLimits.h=10; renderCheckHistory()"></select></div>
+            <div class="col-md-3"><label class="form-label small">Dep. From</label><input type="date" id="h-filter-from" class="form-control" onchange="listLimits.h=10; renderCheckHistory()"></div>
+            <div class="col-md-3"><label class="form-label small">Dep. To</label><input type="date" id="h-filter-to" class="form-control" onchange="listLimits.h=10; renderCheckHistory()"></div>
+            <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-dark w-100" onclick="clearCheckFilters('h')">Clear</button></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle text-center">
+              <thead class="bg-light"><tr><th>Date Deposited</th><th>Project</th><th>Check No.</th><th>Amount</th><th>Processed By</th><th>Status</th></tr></thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+          <div id="lm-h" class="text-center mt-3" style="display:none;"><button class="btn btn-sm btn-outline-dark fw-bold px-4" onclick="loadMore('h')">View More</button></div>
+          <div id="msg-h" class="text-center mt-3 text-muted small fw-bold" style="display:none;"><i class="bi bi-info-circle"></i> Use filters to see older entries.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="pwdModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-0 shadow-lg">
+      <div class="modal-body p-5">
+        <h4 class="fw-bold mb-1 text-uppercase">Setup Password</h4>
+        <p class="text-muted small mb-4 text-uppercase">Secure your account</p>
+        <div class="mb-3"><label class="form-label">New Password</label><input type="password" id="p1" class="form-control" placeholder="••••••••" onkeyup="checkReq()"></div>
+        <div class="mb-4"><label class="form-label">Confirm Password</label><input type="password" id="p2" class="form-control" placeholder="••••••••"></div>
+        <div class="p-3 bg-light mb-4 border">
+          <div id="r-len" class="text-muted small mb-1 fw-bold"><i class="bi bi-dash-circle me-1"></i> At least 8 characters</div>
+          <div id="r-cap" class="text-muted small mb-1 fw-bold"><i class="bi bi-dash-circle me-1"></i> At least one uppercase letter</div>
+          <div id="r-low" class="text-muted small mb-1 fw-bold"><i class="bi bi-dash-circle me-1"></i> At least one lowercase letter</div>
+          <div id="r-num" class="text-muted small fw-bold"><i class="bi bi-dash-circle me-1"></i> At least one number</div>
+        </div>
+        <button id="p-btn" class="btn btn-primary w-100 py-3" onclick="savePwd()" disabled>Save & Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const SCRIPT_URL = "<?= scriptUrl ?>";
+  let currentUser = "", userEmail = "", userRole = "", userDailySalary = 0, currentCALimit = 0, userAllowedSites = "";
+  let globalData = {}; 
+  let listLimits = { pl: 10, pc: 10, ca: 10, ar: 10, ac: 10, v: 10, h: 10 };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (localStorage.getItem('pcUser')) {
+      currentUser = localStorage.getItem('pcUser'); userEmail = localStorage.getItem('pcEmail'); userRole = localStorage.getItem('pcRole'); userDailySalary = Number(localStorage.getItem('pcSalary')) || 0; userAllowedSites = localStorage.getItem('pcAllowedSites') || "";
+      startApp();
+    } else { document.getElementById('view-login').style.display = 'flex'; }
+  });
+
+  function toggle(s) { document.getElementById('loader').style.display = s ? 'flex' : 'none'; }
+  
+  function showView(viewId) {
+    document.querySelectorAll('.view-section').forEach(el => el.style.display = 'none');
+    document.getElementById(viewId).style.display = viewId === 'view-login' ? 'flex' : 'block';
+    document.getElementById('nav-back-btn').classList.toggle('d-none', !(viewId === 'view-petty-cash' || viewId === 'view-cash-advance'));
+    // REFRESH DATA REMOVED FROM HERE TO ELIMINATE MENU LAG
+  }
+  
+  function routeHome() { if(userRole === 'accounting') showView('view-accounting'); else showView('view-dashboard'); }
+  
+  function switchTab(viewId, tabId) {
+    document.querySelectorAll(`#${viewId} .tab-pane`).forEach(el => el.classList.remove('show', 'active'));
+    document.querySelectorAll(`#${viewId} .nav-link`).forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('show', 'active');
+    document.querySelector(`button[data-bs-target="#${tabId}"]`).classList.add('active');
+  }
+
+  function doLogin() {
+    const user = document.getElementById('l-user').value, pass = document.getElementById('l-pass').value;
+    
+    if (!user && !pass) return Swal.fire('Error', 'Please enter your Identifier and Password.', 'error');
+    if (!user) return Swal.fire('Error', 'Please enter your Identifier.', 'error');
+    if (!pass) return Swal.fire('Error', 'Please enter your Password.', 'error');
+    
+    toggle(true);
+    google.script.run.withSuccessHandler(res => {
+      toggle(false);
+      if (res.success) {
+        currentUser = res.fullName; userEmail = res.email; userRole = res.role; userDailySalary = res.dailySalary; userAllowedSites = res.allowedSites || "";
+        if(res.isNew) { new bootstrap.Modal(document.getElementById('pwdModal')).show(); } 
+        else {
+          localStorage.setItem('pcUser', currentUser); localStorage.setItem('pcEmail', userEmail); localStorage.setItem('pcRole', userRole); localStorage.setItem('pcSalary', userDailySalary); localStorage.setItem('pcAllowedSites', userAllowedSites);
+          startApp();
+        }
+      } else { Swal.fire('Login Failed', res.error, 'error'); }
+    }).loginUser(user, pass);
+  }
+
+  function forgotPassword() {
+    const user = document.getElementById('l-user').value.trim();
+    if (!user) {
+      return Swal.fire('Error', 'Please enter your Identifier (Email or Name) first to reset your password.', 'warning');
+    }
+
+    Swal.fire({
+      title: 'Forgot Password?',
+      text: "Are you sure you forgot your password?",
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#000',
+      confirmButtonText: 'Yes, reset it'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        toggle(true);
+        google.script.run.withSuccessHandler(res => {
+          toggle(false);
+          if (res.success) {
+            Swal.fire('Sent', `A reset email has been sent to the email used for this account.`, 'success');
+          } else {
+            Swal.fire('Error', res.error, 'error');
+          }
+        }).resetPassword(user);
+      }
+    });
+  }
+
+  function doLogout() { localStorage.clear(); window.top.location.href = SCRIPT_URL; }
+
+  function startApp() {
+    document.getElementById('user-display').innerText = currentUser; document.getElementById('role-display').innerText = userRole; document.getElementById('app-nav').style.display = 'block';
+    if(document.getElementById('expense-items-body').children.length === 0) addExpenseRow();
+    if(document.getElementById('ca-items-body').children.length === 0) addCARow(); 
+    if(userRole === 'accounting' && document.getElementById('check-encode-body').children.length === 0) addCheckRow();
+    routeHome();
+    refreshData(); // DATA FETCHES ONLY ONCE WHEN OPENING APP
+  }
+
+  function refreshData() {
+    toggle(true);
+    google.script.run.withSuccessHandler(data => {
+      toggle(false); globalData = data; 
+      
+      // Bypass stale localStorage. Get the current exact sites directly from the Google Sheet response.
+      if (data.userAllowedSites !== undefined) {
+        userAllowedSites = data.userAllowedSites;
+        localStorage.setItem('pcAllowedSites', userAllowedSites);
+      }
+      
+      // Parse sites ensuring lowercase and stripped spaces so typos in the sheet don't break the UI
+      let allowedArray = (userAllowedSites && userAllowedSites !== "undefined" && userAllowedSites !== "null") 
+          ? String(userAllowedSites).split(',').map(s => s.trim().toLowerCase()).filter(s => s) 
+          : [];
+          
+      let displayProjects = data.projects;
+      
+      if (userRole !== 'accounting') {
+        displayProjects = displayProjects.filter(p => allowedArray.includes(p.name.trim().toLowerCase()));
+      }
+
+      const projOptions = '<option value="">SELECT PROJECT...</option>' + displayProjects.map(p => `<option value="${p.id}" data-name="${p.name}" data-balance="${p.balance}">${p.name}</option>`).join('');
+      document.getElementById('e-project').innerHTML = projOptions;
+      
+      if(userRole === 'accounting') {
+        document.getElementById('dir-rep-proj').innerHTML = projOptions;
+        const filterOptions = '<option value="ALL">All Projects</option>' + data.projects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+        document.getElementById('chk-proj-sel').innerHTML = projOptions;
+        document.getElementById('v-filter-proj').innerHTML = filterOptions;
+        document.getElementById('h-filter-proj').innerHTML = filterOptions;
+      }
+      updateBalanceDisplay();
+      
+      applyPagination(displayProjects, 'project-list', 'pl', p => `<tr><td class="fw-bold">${p.name}</td><td>₱${p.allocated.toLocaleString()}</td><td>₱${p.spent.toLocaleString()}</td><td class="fw-bold ${p.balance < 2000 ? 'text-danger' : 'text-dark'}">₱${p.balance.toLocaleString()}</td><td><button class="btn btn-sm btn-outline-dark fw-bold rounded-0" onclick="reqReplenish(${p.id}, '${p.name}')">Request Replenish</button></td></tr>`, "No projects found.", 5);
+      
+      let todayRequested = 0; let todayStr = new Date().toDateString();
+      data.cashAdvances.forEach(c => { if(c[2] === currentUser && c[6] !== 'Denied' && new Date(c[0]).toDateString() === todayStr) todayRequested += Number(c[4]); });
+      currentCALimit = Math.max(0, userDailySalary - todayRequested);
+      document.getElementById('ca-limit-display').innerText = '₱' + currentCALimit.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+      renderHistoryPC();
+      renderMyCA();
+
+      if (userRole === 'accounting') {
+        renderAccReplenish();
+        renderAccCA();
+        renderVault();
+        renderCheckHistory();
+      }
+    }).getAppData(userEmail); // PASSED userEmail SO BACKEND CAN FETCH FRESH ALLOWED SITES
+  }
+
+  // --- NEW CASH ADVANCE GROUPING HELPER ---
+  function groupCAs(caArray) {
+    let map = {};
+    let result = [];
+    caArray.forEach(c => {
+      let id = c[1];
+      if (!map[id]) {
+        // c[5] is now purely "General Purpose", c[7] is "Item Details"
+        map[id] = { date: c[0], reqId: id, user: c[2], email: c[3], totalAmount: 0, items: [], status: c[6], rawReason: c[5], baseReason: c[5] };
+        result.push(map[id]);
+      }
+      map[id].totalAmount += Number(c[4]);
+      
+      let itemDesc = c[7] ? c[7] : ""; 
+      
+      // Fallback to seamlessly render old data formats without breaking
+      if (!itemDesc && c[5].includes(' - ')) { 
+        let parts = c[5].split(' - ');
+        map[id].baseReason = parts[0];
+        itemDesc = parts.slice(1).join(' - ');
+      }
+
+      if (itemDesc) {
+        map[id].items.push(`• ${itemDesc} (₱${Number(c[4]).toLocaleString('en-US', {minimumFractionDigits: 2})})`);
+      }
+    });
+
+    result.forEach(g => {
+      if (g.items.length > 0) g.displayReason = `${g.baseReason}\n\nBreakdown:\n${g.items.join('\n')}`;
+      else g.displayReason = g.rawReason;
+    });
+    return result;
+  }
+  // ----------------------------------------
+
+  /* --- DATE FORMATTING HELPER --- */
+  function formatDateWithWarning(dateString) {
+    if(!dateString) return '-';
+    const d = new Date(dateString);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    
+    const diffTime = d.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    const options = { year: 'numeric', month: 'short', day: '2-digit' };
+    const formattedDate = d.toLocaleDateString('en-US', options);
+    
+    if (diffDays <= 3 && diffDays >= 0) {
+      return `<span class="text-danger fw-bold"><i class="bi bi-exclamation-circle-fill me-1"></i>${formattedDate} <small>(Due Soon)</small></span>`;
+    } else if (diffDays < 0) {
+      return `<span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>${formattedDate} <small>(Overdue)</small></span>`;
+    }
+    return `<span class="fw-bold">${formattedDate}</span>`;
+  }
+
+  /* --- PAGINATION LOGIC --- */
+  function loadMore(type) {
+    listLimits[type] += 10;
+    if (type === 'pl') {
+      let allowedArr = (userAllowedSites && userAllowedSites !== "undefined" && userAllowedSites !== "null") ? String(userAllowedSites).split(',').map(s => s.trim().toLowerCase()).filter(s => s) : [];
+      let dProj = userRole !== 'accounting' ? globalData.projects.filter(p => allowedArr.includes(p.name.trim().toLowerCase())) : globalData.projects;
+      applyPagination(dProj, 'project-list', 'pl', p => `<tr><td class="fw-bold">${p.name}</td><td>₱${p.allocated.toLocaleString()}</td><td>₱${p.spent.toLocaleString()}</td><td class="fw-bold ${p.balance < 2000 ? 'text-danger' : 'text-dark'}">₱${p.balance.toLocaleString()}</td><td><button class="btn btn-sm btn-outline-dark fw-bold rounded-0" onclick="reqReplenish(${p.id}, '${p.name}')">Request Replenish</button></td></tr>`, "No projects found.", 5);
+    }
+    else if (type === 'pc') renderHistoryPC();
+    else if (type === 'ca') renderMyCA();
+    else if (type === 'ar') renderAccReplenish();
+    else if (type === 'ac') renderAccCA();
+    else if (type === 'v') renderVault();
+    else if (type === 'h') renderCheckHistory();
+  }
+
+  function applyPagination(dataArray, tbodyId, limitKey, mapFn, emptyMsg, colSpan) {
+    let limit = listLimits[limitKey];
+    let displayed = dataArray.slice(0, limit);
+    let tbody = document.getElementById(tbodyId);
+    let lmBtn = document.getElementById(`lm-${limitKey}`);
+    let msgTxt = document.getElementById(`msg-${limitKey}`);
+    
+    if (dataArray.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-4 text-muted">${emptyMsg}</td></tr>`;
+      if(lmBtn) lmBtn.style.display = 'none';
+      if(msgTxt) msgTxt.style.display = 'none';
+      return;
+    }
+    
+    tbody.innerHTML = displayed.map(mapFn).join('');
+    
+    if (dataArray.length > limit && limit < 50) {
+      if(lmBtn) lmBtn.style.display = 'block';
+      if(msgTxt) msgTxt.style.display = 'none';
+    } else if (dataArray.length > 50 && limit >= 50) {
+      if(lmBtn) lmBtn.style.display = 'none';
+      if(msgTxt) msgTxt.style.display = 'block';
+    } else {
+      if(lmBtn) lmBtn.style.display = 'none';
+      if(msgTxt) msgTxt.style.display = 'none';
+    }
+  }
+
+  /* --- PETTY CASH & CA FUNCTIONS --- */
+  function renderHistoryPC() {
+    const term = document.getElementById('hist-search').value.toLowerCase();
+    const fDate = document.getElementById('hist-from').value, tDate = document.getElementById('hist-to').value;
+    let comb = [];
+    
+    globalData.expenses.forEach(e => comb.push({ d: new Date(e[0]), r: e[1], u: e[2], p: e[3], i: e[4], a: e[5], rec: e[7] }));
+    globalData.replenishments.forEach(rep => {
+      comb.push({ d: new Date(rep[0]), r: rep[1], u: rep[2], p: rep[5], i: `Fund Replenishment [${rep[7]}]`, a: rep[6], rec: rep[8] || '-' });
+    });
+    
+    comb.sort((a,b) => b.d - a.d);
+    
+    let allowedArr = (userAllowedSites && userAllowedSites !== "undefined" && userAllowedSites !== "null") ? String(userAllowedSites).split(',').map(s => s.trim().toLowerCase()).filter(s => s) : [];
+
+    let filt = comb.filter(e => {
+      let tMatch = (e.r+" "+e.u+" "+e.p+" "+e.i).toLowerCase().includes(term);
+      let logD = new Date(e.d); logD.setHours(0,0,0,0);
+      let dMatch = true;
+      if(fDate) { let fd = new Date(fDate); fd.setHours(0,0,0,0); if(logD < fd) dMatch = false; }
+      if(tDate) { let td = new Date(tDate); td.setHours(0,0,0,0); if(logD > td) dMatch = false; }
+      
+      let sMatch = true;
+      if (userRole !== 'accounting') {
+        sMatch = allowedArr.includes(e.p.trim().toLowerCase());
+      }
+
+      return tMatch && dMatch && sMatch;
+    });
+    
+    applyPagination(filt, 'history-list-pc', 'pc', e => `<tr><td class="small">${e.d.toLocaleDateString()}</td><td class="fw-bold">${e.r}</td><td>${e.u}</td><td>${e.p}</td><td>${e.i}</td><td class="fw-bold">₱${e.a.toLocaleString()}</td><td>${e.rec && e.rec.toString().startsWith('http') ? `<a href="${e.rec}" target="_blank" class="badge bg-dark rounded-0 text-decoration-none">VIEW</a>` : '-'}</td></tr>`, "No records found.", 7);
+  }
+
+  function clearHistFiltersPC() { listLimits.pc=10; document.getElementById('hist-search').value=''; document.getElementById('hist-from').value=''; document.getElementById('hist-to').value=''; renderHistoryPC(); }
+
+  // --- MODIFIED TO USE GROUPING LOGIC ---
+  function renderMyCA() {
+    const myCAs = globalData.cashAdvances.filter(c => c[2] === currentUser);
+    const groupedMyCAs = groupCAs(myCAs);
+    applyPagination(groupedMyCAs, 'ca-list', 'ca', c => `<tr><td class="small fw-bold">${new Date(c.date).toLocaleDateString()}</td><td class="fw-bold">${c.reqId}</td><td class="fw-bold">₱${c.totalAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}</td><td><div style="white-space: pre-wrap; min-width: 250px;">${c.displayReason}</div></td><td><span class="badge ${c.status==='Pending'?'bg-secondary':'bg-dark'} rounded-0">${c.status}</span></td></tr>`, "No records found.", 5);
+  }
+
+  function renderAccReplenish() {
+    const pReps = globalData.replenishments.filter(r => r[7] === 'Pending');
+    applyPagination(pReps, 'acc-replenish-list', 'ar', r => `<tr><td><input type="checkbox" class="rep-checkbox form-check-input border-dark" value="${r[1]}"></td><td class="small">${new Date(r[0]).toLocaleDateString()}</td><td class="fw-bold">${r[1]}</td><td>${r[5]}</td><td class="fw-bold">₱${r[6].toLocaleString()}</td></tr>`, "No pending replenishments.", 5);
+  }
+
+  // --- MODIFIED TO USE GROUPING LOGIC ---
+  function renderAccCA() {
+    const pCAs = globalData.cashAdvances.filter(c => c[6] === 'Pending');
+    const groupedPCAs = groupCAs(pCAs);
+    applyPagination(groupedPCAs, 'acc-ca-list', 'ac', c => `<tr><td><input type="checkbox" class="ca-checkbox form-check-input border-dark" value="${c.reqId}"></td><td class="small">${new Date(c.date).toLocaleDateString()}</td><td class="fw-bold">${c.reqId}</td><td class="fw-bold">₱${c.totalAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}</td><td><div style="white-space: pre-wrap; min-width: 250px;">${c.displayReason}</div></td></tr>`, "No pending cash advances.", 5);
+  }
+
+  function addExpenseRow() {
+    document.getElementById('expense-items-body').insertAdjacentHTML('beforeend', `<tr><td><input type="text" class="form-control e-line-name border-dark" placeholder="Item"></td><td><input type="text" class="form-control e-line-amount border-dark" placeholder="0.00" oninput="formatPlainNumber(this); calcTotalPC();"></td><td><button class="btn btn-sm btn-deny rounded-0" onclick="this.closest('tr').remove(); calcTotalPC();"><i class="bi bi-trash fs-5"></i></button></td></tr>`);
+  }
+
+  function addCARow() {
+    document.getElementById('ca-items-body').insertAdjacentHTML('beforeend', `<tr><td><input type="text" class="form-control ca-line-name border-dark" placeholder="Item"></td><td><input type="text" class="form-control ca-line-amount border-dark" placeholder="0.00" oninput="formatPlainNumber(this); calcTotalCA();"></td><td><button class="btn btn-sm btn-deny rounded-0" onclick="this.closest('tr').remove(); calcTotalCA();"><i class="bi bi-trash fs-5"></i></button></td></tr>`);
+  }
+  
+  function calcTotalCA() { 
+    let t=0; 
+    document.querySelectorAll('.ca-line-amount').forEach(i=>{ 
+      let n=Number(i.value.replace(/,/g,'')); 
+      if(!isNaN(n)) t+=n; 
+    }); 
+    document.getElementById('ca-total-display').innerText='₱'+t.toLocaleString('en-US',{minimumFractionDigits:2}); 
+    return t; 
+  }
+  
+  function formatPlainNumber(i) { 
+    let v = i.value.replace(/[^0-9.]/g, ''); 
+    let p = v.split('.'); 
+    if(p.length>2) p.pop(); 
+    if(p[0]) p[0] = parseInt(p[0],10).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); 
+    i.value = p.join('.'); 
+  }
+  
+  function calcTotalPC() { let t=0; document.querySelectorAll('.e-line-amount').forEach(i=>{ let n=Number(i.value.replace(/,/g,'')); if(!isNaN(n)) t+=n; }); document.getElementById('e-total-display').innerText='₱'+t.toLocaleString('en-US',{minimumFractionDigits:2}); document.getElementById('amt-warning').classList.toggle('d-none', t<=5000); return t; }
+  
+  function updateBalanceDisplay() { const s = document.getElementById('e-project'); document.getElementById('e-balance').value = s.selectedIndex > 0 ? '₱'+Number(s.options[s.selectedIndex].getAttribute('data-balance')).toLocaleString() : '₱0.00'; }
+
+  function submitExpense() {
+    const pid = document.getElementById('e-project').value;
+    const pnm = document.getElementById('e-project').options[document.getElementById('e-project').selectedIndex]?.getAttribute('data-name');
+    const fInp = document.getElementById('e-receipt');
+    
+    if (!pid) return Swal.fire('Error', 'Please select a Project / Office.', 'error');
+    if (fInp.files.length === 0) return Swal.fire('Error', 'Please attach a Receipt.', 'error');
+    
+    const t = calcTotalPC(); 
+    if (t <= 0) return Swal.fire('Error', 'Total amount must be greater than 0.', 'error');
+    if (t > 5000) return Swal.fire('Error', 'Combined transactions cannot exceed ₱5,000.', 'error');
+    
+    let items = [], errs = [];
+    document.querySelectorAll('#expense-items-body tr').forEach((r, idx) => { 
+      let n = r.querySelector('.e-line-name').value.trim(); 
+      let a = Number(r.querySelector('.e-line-amount').value.replace(/,/g,'')); 
+      
+      if (!n) errs.push(`Row ${idx + 1}: Missing Item Details.`);
+      if (a <= 0) errs.push(`Row ${idx + 1}: Amount must be greater than 0.`);
+      
+      items.push({item: n, amount: a}); 
+    });
+    
+    if (errs.length > 0) return Swal.fire({title: 'Error', html: errs.join('<br>'), icon: 'error'});
+
+    const f=fInp.files[0], r=new FileReader();
+    r.onload=e=>{ toggle(true); google.script.run.withSuccessHandler(res=>{ toggle(false); if(res.success){ Swal.fire('Success','Saved','success'); document.getElementById('expense-items-body').innerHTML=''; addExpenseRow(); calcTotalPC(); fInp.value=''; refreshData(); } else Swal.fire('Error',res.error,'error'); }).submitExpense({user:currentUser, projectId:pid, projectName:pnm, items, fileData:e.target.result, fileName:f.name, mimeType:f.type}); }; r.readAsDataURL(f);
+  }
+
+  function reqReplenish(id, nm) {
+    Swal.fire({
+      title: 'Replenish', 
+      text: nm, 
+      input: 'text', 
+      inputPlaceholder: 'Amount...', 
+      showCancelButton: true, 
+      didOpen: () => {
+        const input = Swal.getInput();
+        input.oninput = () => formatPlainNumber(input);
+      },
+      preConfirm: v => { 
+        let n = Number(v.replace(/,/g, '')); 
+        if(!v) return Swal.showValidationMessage('Please enter a replenishment amount');
+        if(!n || n <= 0) return Swal.showValidationMessage('Amount must be greater than zero'); 
+        return n; 
+      }
+    }).then(r => { 
+      if(r.isConfirmed){ 
+        toggle(true); 
+        google.script.run.withSuccessHandler(res => { 
+          toggle(false); 
+          if(res.success) { Swal.fire('Sent','','success'); refreshData(); } 
+          else { Swal.fire('Error', res.error, 'error'); }
+        }).requestReplenishment({user:currentUser, email:userEmail, projectId:id, projectName:nm, amount:r.value}); 
+      } 
+    });
+  }
+
+  function submitDirectReplenish() {
+    const pid = document.getElementById('dir-rep-proj').value;
+    const pnm = document.getElementById('dir-rep-proj').options[document.getElementById('dir-rep-proj').selectedIndex]?.getAttribute('data-name');
+    const amtStr = document.getElementById('dir-rep-amt').value;
+    
+    if (!pid) return Swal.fire('Error', 'Please select a Project / Office.', 'error');
+    if (!amtStr) return Swal.fire('Error', 'Please enter a Replenishment Amount.', 'error');
+    
+    if (Number(amtStr.replace(/,/g, '')) <= 0) return Swal.fire('Error', 'Replenishment amount must be greater than 0.', 'error');
+
+    toggle(true);
+    google.script.run.withSuccessHandler(res => {
+      toggle(false);
+      if (res.success) {
+        Swal.fire('Success', 'Fund directly replenished.', 'success');
+        document.getElementById('dir-rep-proj').value = '';
+        document.getElementById('dir-rep-amt').value = '';
+        refreshData();
+      } else { Swal.fire('Error', res.error, 'error'); }
+    }).directReplenish({ user: currentUser, email: userEmail, projectId: pid, projectName: pnm, amount: amtStr });
+  }
+
+  function submitCashAdvance() {
+    const r = document.getElementById('ca-reason').value.trim();
+    const a = calcTotalCA();
+    
+    if (!r) return Swal.fire('Error', 'Please enter a General Purpose / Reason.', 'error');
+    if (a <= 0) return Swal.fire('Error', 'Total Request Amount must be greater than 0.', 'error');
+    
+    if(a > currentCALimit) return Swal.fire('Denied', `Amount exceeds limit of ₱${currentCALimit.toLocaleString('en-US', {minimumFractionDigits: 2})}`, 'error');
+    
+    let items = [], errs = [];
+    document.querySelectorAll('#ca-items-body tr').forEach((row, idx) => {
+      let n = row.querySelector('.ca-line-name').value.trim();
+      let amt = Number(row.querySelector('.ca-line-amount').value.replace(/,/g,''));
+      if (!n) errs.push(`Row ${idx + 1}: Missing Item Details.`);
+      if (amt <= 0) errs.push(`Row ${idx + 1}: Amount must be greater than 0.`);
+      items.push({ name: n, amount: amt }); 
+    });
+    
+    if (errs.length > 0) return Swal.fire({title: 'Error', html: errs.join('<br>'), icon: 'error'});
+
+    toggle(true); 
+    google.script.run.withSuccessHandler(res=>{ 
+      toggle(false); 
+      if(res.success){ 
+        Swal.fire('Sent','','success'); 
+        document.getElementById('ca-reason').value=''; 
+        document.getElementById('ca-items-body').innerHTML='';
+        addCARow();
+        calcTotalCA();
+        refreshData(); 
+      } else {
+        Swal.fire('Error', res.error, 'error');
+      }
+    }).requestCashAdvance({user:currentUser, email:userEmail, totalAmount:a, reason:r, items:items, dailySalary:userDailySalary});
+  }
+
+  function toggleAll(src, cls) { document.querySelectorAll(cls).forEach(cb => cb.checked = src.checked); }
+
+  function batchProcessRep(a) { 
+    let s=[]; document.querySelectorAll('.rep-checkbox:checked').forEach(cb=>s.push(cb.value)); 
+    if(!s.length) return Swal.fire('Warning', 'Select at least one request.', 'warning'); 
+    Swal.fire({title:`Batch ${a}?`, showCancelButton:true, confirmButtonColor:'#000'}).then(r => { 
+      if(r.isConfirmed){ 
+        toggle(true); 
+        google.script.run.withSuccessHandler(res => { 
+          toggle(false); 
+          if(res.success){ document.getElementById('selectAllRep').checked=false; refreshData();} 
+          else Swal.fire('Error', res.error, 'error');
+        }).processBatchReplenish(s,a); 
+      } 
+    }); 
+  }
+
+  function batchProcessCA(a) { 
+    let s=[]; document.querySelectorAll('.ca-checkbox:checked').forEach(cb=>s.push(cb.value)); 
+    if(!s.length) return Swal.fire('Warning', 'Select at least one request.', 'warning');
+    Swal.fire({title:`Batch ${a}?`, showCancelButton:true, confirmButtonColor:'#000'}).then(r => { 
+      if(r.isConfirmed){ 
+        toggle(true); 
+        google.script.run.withSuccessHandler(res => { 
+          toggle(false); 
+          if(res.success){ document.getElementById('selectAllCA').checked=false; refreshData();} 
+          else Swal.fire('Error', res.error, 'error');
+        }).processBatchCA(s,a); 
+      } 
+    }); 
+  }
+
+  /* --- PDC CHECKS FUNCTIONS --- */
+  function addCheckRow() {
+    document.getElementById('check-encode-body').insertAdjacentHTML('beforeend', `<tr><td><input type="text" class="form-control check-no-input border-dark" placeholder="000123456"></td><td><input type="text" class="form-control amount-input border-dark" placeholder="0.00" oninput="formatPlainNumber(this)"></td><td><input type="date" class="form-control date-input border-dark"></td><td class="text-center"><button class="btn btn-sm btn-deny rounded-0" onclick="this.closest('tr').remove()">✕</button></td></tr>`);
+  }
+
+  function submitChecksData() {
+    const projNm = document.getElementById('chk-proj-sel').options[document.getElementById('chk-proj-sel').selectedIndex]?.getAttribute('data-name');
+    if (!projNm) return Swal.fire('Error', 'Please select a Project.', 'error');
+    
+    const rows = document.querySelectorAll('#check-encode-body tr');
+    if (rows.length === 0) return Swal.fire('Error', 'Please add at least one check.', 'error');
+
+    let payload = { project: projNm, user: currentUser, checks: [] }; 
+    let errs = [];
+    
+    rows.forEach((r, idx) => {
+      const cNo = r.querySelector('.check-no-input').value.trim();
+      const amtStr = r.querySelector('.amount-input').value;
+      const amt = Number(amtStr.replace(/,/g, ''));
+      const dDate = r.querySelector('.date-input').value;
+      
+      if (!cNo) errs.push(`Row ${idx + 1}: Missing Check Number.`);
+      if (!amtStr || amt <= 0) errs.push(`Row ${idx + 1}: Amount must be greater than 0.`);
+      if (!dDate) errs.push(`Row ${idx + 1}: Missing Due Date.`);
+      
+      payload.checks.push({ checkNo: cNo, amount: amt, dueDate: dDate });
+    });
+    
+    if (errs.length > 0) return Swal.fire({title: 'Error', html: errs.join('<br>'), icon: 'error'});
+
+    toggle(true);
+    google.script.run.withSuccessHandler(res => {
+      toggle(false);
+      if (res.success) { Swal.fire('Success', 'Encoded to Vault!', 'success'); document.getElementById('chk-proj-sel').value = ''; document.getElementById('check-encode-body').innerHTML = ''; addCheckRow(); refreshData(); } 
+      else Swal.fire('Error', res.error, 'error');
+    }).submitChecks(payload);
+  }
+
+  function renderVault() {
+    const proj = document.getElementById('v-filter-proj').value, fd = document.getElementById('v-filter-from').value, td = document.getElementById('v-filter-to').value;
+    let filt = globalData.pendingChecks.filter(c => {
+      let mP = proj === "ALL" || c.project === proj;
+      let mD = true, d = new Date(c.dueDate).getTime();
+      if(fd) mD = mD && (d >= new Date(fd).getTime());
+      if(td) mD = mD && (d <= new Date(td).getTime());
+      return mP && mD;
+    });
+    
+    applyPagination(filt, 'vaultTableBody', 'v', c => `<tr><td><input type="checkbox" class="chk-update form-check-input border-dark" value="${c.rowIdx}"></td><td>${formatDateWithWarning(c.dueDate)}</td><td>${c.project}</td><td class="fw-bold">${c.checkNo}</td><td class="fw-bold">₱${c.amount.toLocaleString()}</td><td><span class="badge bg-secondary rounded-0">${c.status}</span></td></tr>`, "No pending checks.", 6);
+  }
+
+  function renderCheckHistory() {
+    const proj = document.getElementById('h-filter-proj').value, fd = document.getElementById('h-filter-from').value, td = document.getElementById('h-filter-to').value;
+    let filt = globalData.historyChecks.filter(c => {
+      let mP = proj === "ALL" || c.project === proj;
+      let mD = true, d = new Date(c.dateDeposited).getTime();
+      if(fd) mD = mD && (d >= new Date(fd).getTime());
+      if(td) mD = mD && (d <= new Date(td).getTime());
+      return mP && mD;
+    });
+    
+    const options = { year: 'numeric', month: 'short', day: '2-digit' };
+    applyPagination(filt, 'historyTableBody', 'h', c => `<tr><td class="fw-bold">${new Date(c.dateDeposited).toLocaleDateString('en-US', options)}</td><td>${c.project}</td><td class="fw-bold">${c.checkNo}</td><td class="fw-bold">₱${c.amount.toLocaleString()}</td><td class="small">${c.depositedBy}</td><td><span class="badge bg-dark rounded-0">${c.status}</span></td></tr>`, "No history records.", 6);
+  }
+
+  function clearCheckFilters(p) { listLimits[p]=10; document.getElementById(`${p}-filter-proj`).value="ALL"; document.getElementById(`${p}-filter-from`).value=""; document.getElementById(`${p}-filter-to`).value=""; if(p==='v') renderVault(); else renderCheckHistory(); }
+
+  function markSelectedDeposited() {
+    let sel = []; document.querySelectorAll('.chk-update:checked').forEach(cb => sel.push(parseInt(cb.value)));
+    if(!sel.length) return Swal.fire('Warning', 'Select at least one check.', 'warning');
+    Swal.fire({title:'Confirm Deposit', text:`Mark ${sel.length} check(s) as Deposited?`, showCancelButton:true, confirmButtonColor:'#000'}).then(r => {
+      if(r.isConfirmed) { toggle(true); google.script.run.withSuccessHandler(res => { toggle(false); if(res.success){ Swal.fire('Done','','success'); document.getElementById('selectAllChecks').checked=false; refreshData(); } }).markAsDeposited({rowIndices:sel, user:currentUser}); }
+    });
+  }
+
+  function checkReq() {
+    const v = document.getElementById('p1').value;
+    const hasLen = v.length >= 8;
+    const hasCap = /[A-Z]/.test(v);
+    const hasLow = /[a-z]/.test(v);
+    const hasNum = /[0-9]/.test(v);
+
+    const updateUI = (id, met, text) => {
+      const el = document.getElementById(id);
+      el.className = met ? 'text-success small mb-1 fw-bold' : 'text-muted small mb-1 fw-bold';
+      el.innerHTML = met ? `<i class="bi bi-check-circle-fill me-1"></i> ${text}` : `<i class="bi bi-dash-circle me-1"></i> ${text}`;
+    };
+
+    updateUI('r-len', hasLen, 'At least 8 characters');
+    updateUI('r-cap', hasCap, 'At least one uppercase letter');
+    updateUI('r-low', hasLow, 'At least one lowercase letter');
+    updateUI('r-num', hasNum, 'At least one number');
+
+    document.getElementById('p-btn').disabled = !(hasLen && hasCap && hasLow && hasNum);
+  }
+
+  function savePwd() { 
+    const p1 = document.getElementById('p1').value;
+    const p2 = document.getElementById('p2').value;
+    
+    if (!p1) return Swal.fire('Error', 'Please enter a new password.', 'error');
+    if (!p2) return Swal.fire('Error', 'Please confirm your new password.', 'error');
+    if (p1 !== p2) return Swal.fire('Error', 'Passwords do not match.', 'error');
+    
+    toggle(true); 
+    google.script.run.withSuccessHandler(res=>{ if(res==="SUCCESS"){ localStorage.setItem('pcUser',currentUser); localStorage.setItem('pcEmail',userEmail); localStorage.setItem('pcRole',userRole); localStorage.setItem('pcSalary',userDailySalary); localStorage.setItem('pcAllowedSites', userAllowedSites); window.top.location.href=SCRIPT_URL; } }).finalizePassword(currentUser,p1); 
+  }
+</script>
+</body>
+</html>
